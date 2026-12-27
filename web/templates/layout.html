@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPC Editor</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/htmx.min.js"></script>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-top">
+            <h1>{{template "brand_title.html" .}}</h1>
+            <nav class="toolbar">
+                <button onclick="openNewModal()">New</button>
+                <input type="hidden" id="open-pgm-path" value="{{.Session.Prefs.LastPGMPath}}">
+                <input type="hidden" id="save-pgm-path" value="{{.Session.FilePath}}">
+                <button onclick="openSaveConfirm()">Save</button>
+                <a href="/slicer" class="toolbar-link">Slicer</a>
+                <span class="toolbar-separator">|</span>
+                <span class="toolbar-label">Profile:</span>
+                <select name="profile" class="inline-form" hx-trigger="change" hx-post="/edit/profile">
+                    <option value="MPC1000" {{if eq .Session.Prefs.Profile "MPC1000"}}selected{{end}}>MPC1000</option>
+                    <option value="MPC500" {{if eq .Session.Prefs.Profile "MPC500"}}selected{{end}}>MPC500</option>
+                </select>
+                <span class="toolbar-separator">|</span>
+                {{template "device_status.html" .}}
+                <span class="toolbar-separator">|</span>
+                <button class="btn-sm" onclick="openSettingsModal()">Settings</button>
+            </nav>
+        </div>
+        <div class="file-info">
+            {{if .Session.FilePath}}{{.Session.FilePath}} | {{end}}Workspace: {{.Session.WorkspacePath}}
+        </div>
+    </header>
+
+    <main class="browser-layout" id="browser-layout">
+        <aside class="browser-panel">
+            <div class="browser-panel-header" onclick="WorkspacePanel.headerClick()">
+                <span class="browser-panel-label">Workspace</span>
+                <span id="file-nav-spinner" class="htmx-indicator nav-spinner"></span>
+                <button class="panel-collapse-btn" id="panel-collapse-btn"
+                        onclick="event.stopPropagation(); WorkspacePanel.toggle()" title="Collapse panel">&#x25C4;</button>
+            </div>
+            <div class="browser-search-box">
+                <input type="search" id="workspace-search" class="browser-search-input"
+                       placeholder="Search files...">
+            </div>
+            <div class="filter-chips" id="filter-chips"></div>
+            <div id="filter-chip-option-data" hidden>
+                {{range .FilterChips}}<span data-label="{{.Label}}" data-css="{{.CSS}}"></span>{{end}}
+            </div>
+            <div id="file-nav">
+                {{template "file_browser_nav.html" .BrowseData}}
+            </div>
+        </aside>
+
+        <section class="detail-panel" id="detail-panel">
+            <div class="detail-tabs" id="detail-tabs"></div>
+            <div class="detail-tab-content" id="detail-tab-content">
+                {{if .DetailHTML}}
+                {{.DetailHTML}}
+                {{else}}
+                {{template "detail_empty.html" .}}
+                {{end}}
+            </div>
+        </section>
+    </main>
+
+    <div id="filter-chip-dropdown" class="chip-dropdown" hidden>
+        <input type="text" id="chip-dropdown-search" class="chip-dropdown-search" placeholder="Search filters..." autocomplete="off">
+        <div id="chip-dropdown-list" class="chip-dropdown-list"></div>
+    </div>
+
+    <script src="/static/js/audio.js"></script>
+    <script src="/static/js/wav_detail_player.js"></script>
+    <script src="/static/js/wav_waveform.js"></script>
+    <script src="/static/js/sequencer.js"></script>
+    <script src="/static/js/tabs.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/drag_drop.js"></script>
+    <script src="/static/js/file_browser.js"></script>
+    <script src="/static/js/new_modal.js"></script>
+    <script src="/static/js/pad_assignment.js"></script>
+    <script src="/static/js/device_transfer.js"></script>
+    {{if .LastDetailRelPath}}
+    <script>TabManager.initFromDOM('{{.LastDetailRelPath}}');</script>
+    {{end}}
+</body>
+</html>

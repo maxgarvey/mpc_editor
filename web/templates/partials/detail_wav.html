@@ -1,0 +1,131 @@
+{{define "detail_wav.html"}}
+<div class="detail-wav" data-rel-path="{{.RelPath}}">
+    <div class="detail-header">
+        <span class="detail-type">[WAV]</span>
+        <span class="detail-path">{{.RelPath}}</span>
+    </div>
+
+    {{if .WavMeta}}
+    <div class="detail-section">
+        <div class="wav-waveform-container">
+            <canvas id="wav-waveform-canvas" height="120"></canvas>
+        </div>
+    </div>
+
+    <div class="detail-section wav-transport">
+        <button id="wav-play-pause-btn" class="btn-sm btn-set" onclick="WavDetailPlayer.toggle()">Play</button>
+        <button class="btn-sm" onclick="WavDetailPlayer.stop()">Stop</button>
+        {{if .HasProgram}}
+        <button class="btn-sm btn-assign" onclick="openPadPicker('{{.RelPath}}')">Assign to Pad</button>
+        {{end}}
+    </div>
+
+    <div class="detail-section">
+        <h3>Audio Info</h3>
+        <div class="detail-row"><span class="detail-label">Sample Rate:</span> <span>{{.WavMeta.SampleRate}} Hz</span></div>
+        <div class="detail-row"><span class="detail-label">Channels:</span> <span>{{if eq .WavMeta.Channels 1}}Mono{{else if eq .WavMeta.Channels 2}}Stereo{{else}}{{.WavMeta.Channels}}{{end}}</span></div>
+        <div class="detail-row"><span class="detail-label">Bit Depth:</span> <span>{{.WavMeta.BitsPerSample}} bit</span></div>
+        <div class="detail-row"><span class="detail-label">Frames:</span> <span>{{.WavMeta.FrameCount}}</span></div>
+        {{if .WavMeta.Duration}}
+        <div class="detail-row"><span class="detail-label">Duration:</span> <span>{{.WavMeta.Duration}}</span></div>
+        {{end}}
+        <div class="detail-row">
+            <span class="detail-label">Source:</span>
+            <form hx-post="/file/source" hx-swap="none" class="inline-form source-form">
+                <input type="hidden" name="id" value="{{.FileID}}">
+                <input type="text" name="source" value="{{.WavMeta.Source}}" placeholder="e.g. sample pack, URL, recording" class="sample-input">
+                <button type="submit" class="btn-sm btn-set">Set</button>
+            </form>
+        </div>
+    </div>
+    {{else}}
+    <div class="detail-section">
+        <p style="color:#888">No metadata available. Try scanning the workspace.</p>
+    </div>
+    {{end}}
+
+    {{if .LibrarySource}}
+    <div class="detail-section">
+        <h3>Library Origin</h3>
+        <div class="detail-row">
+            <span class="detail-label">Source:</span>
+            <span class="lib-source-path">{{.LibrarySource}}</span>
+        </div>
+        <div class="detail-row lib-sync-row">
+            {{if eq .LibrarySyncStatus "ok"}}
+            <span class="lib-sync-badge lib-sync-ok">&#10003; Up to date</span>
+            {{else if eq .LibrarySyncStatus "outdated"}}
+            <span class="lib-sync-badge lib-sync-outdated">&#9650; Update available</span>
+            {{else if eq .LibrarySyncStatus "source_missing"}}
+            <span class="lib-sync-badge lib-sync-missing">&#10007; Source missing</span>
+            {{else}}
+            <span class="lib-sync-badge lib-sync-unknown">&#8863; Not checked</span>
+            {{end}}
+            <button class="btn-sm"
+                    hx-post="/library/check"
+                    hx-vals='{"path":"{{.Path}}"}'
+                    hx-target="#detail-tab-content"
+                    hx-swap="innerHTML"
+                    hx-indicator=".lib-sync-row">Check</button>
+            {{if eq .LibrarySyncStatus "outdated"}}
+            <button class="btn-sm btn-lib-update"
+                    hx-post="/library/update"
+                    hx-vals='{"path":"{{.Path}}"}'
+                    hx-target="#detail-tab-content"
+                    hx-swap="innerHTML"
+                    hx-confirm="Update this file from library source? The current copy will be overwritten."
+                    hx-indicator=".lib-sync-row">Update from library</button>
+            {{end}}
+        </div>
+    </div>
+    {{end}}
+
+    {{if .LibraryCopies}}
+    <div class="detail-section">
+        <h3>Workspace Copies</h3>
+        <div class="detail-row lib-copies-row">
+            <span>{{len .LibraryCopies}} workspace cop{{if eq (len .LibraryCopies) 1}}y{{else}}ies{{end}} of this sample</span>
+            <button class="btn-sm"
+                    hx-post="/library/check-source"
+                    hx-vals='{"path":"{{.Path}}"}'
+                    hx-target="#detail-tab-content"
+                    hx-swap="innerHTML"
+                    hx-indicator=".lib-copies-row">Check all</button>
+        </div>
+        <ul class="detail-list">
+            {{range .LibraryCopies}}
+            <li class="lib-copy-item">
+                {{if eq .SyncStatus "ok"}}
+                <span class="lib-sync-badge lib-sync-ok" title="Up to date">&#10003;</span>
+                {{else if eq .SyncStatus "outdated"}}
+                <span class="lib-sync-badge lib-sync-outdated" title="Update available">&#9650;</span>
+                {{else if eq .SyncStatus "source_missing"}}
+                <span class="lib-sync-badge lib-sync-missing" title="Source missing">&#10007;</span>
+                {{else}}
+                <span class="lib-sync-badge lib-sync-unknown" title="Not checked">&#8863;</span>
+                {{end}}
+                <button type="button" class="btn-link" onclick="TabManager.openFile('{{.CopyPath}}')">{{.CopyPath}}</button>
+            </li>
+            {{end}}
+        </ul>
+    </div>
+    {{end}}
+
+    {{if .UsedBy}}
+    <div class="detail-section">
+        <h3>Used by Programs</h3>
+        <ul class="detail-list">
+            {{range .UsedBy}}
+            <li><button type="button" class="btn-link" onclick="TabManager.openFile('{{.Path}}')">{{.Path}}</button></li>
+            {{end}}
+        </ul>
+    </div>
+    {{end}}
+
+    {{if .FileID}}
+    {{template "wav_label_picker.html" .}}
+    {{template "wav_color_picker.html" .}}
+    {{template "tags_section.html" .}}
+    {{end}}
+</div>
+{{end}}

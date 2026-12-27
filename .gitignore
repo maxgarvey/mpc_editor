@@ -1,0 +1,54 @@
+# Binaries
+/mpc_editor
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Output / coverage
+*.out
+coverage.out
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Preferences (runtime generated)
+~/.mpc_editor/
+
+# Default workspace (user content, not source)
+workspace/*
+!workspace/.gitkeep
+
+# Playwright
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+
+# Electron
+electron/node_modules/
+dist-electron/
+
+# Tauri
+tauri/src-tauri/target/
+dist-tauri/
+
+# pgm save temp files (atomic-write leftovers)
+.pgm-save-*
+
+# genseq fixture-generator binary (built from cmd/genseq)
+/genseq
+/genpgm
+
+# Test residue: server tests must never write here, but keep it out of status noise
+internal/server/workspace/
+.aider*

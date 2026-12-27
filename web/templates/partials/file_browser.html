@@ -1,0 +1,47 @@
+{{define "file_browser.html"}}
+<div class="browser-header">
+    <span class="browser-title">Browse Workspace</span>
+    <button class="btn-sm" onclick="closeBrowser()">Close</button>
+</div>
+<div class="browser-breadcrumbs">
+    {{range $i, $b := .Breadcrumbs}}{{if $i}}<span class="breadcrumb-sep">/</span>{{end}}<a class="breadcrumb-link" hx-get="/browse?dir={{$b.Path}}&context={{$.Context}}" hx-target="#file-browser">{{$b.Name}}</a>{{end}}
+</div>
+<div class="browser-entries">
+    {{if not .Entries}}
+    <div class="browser-empty">Empty directory</div>
+    {{end}}
+    {{range .Entries}}
+    <div class="browser-entry {{if .IsDir}}is-dir{{end}} {{if .IsProject}}is-project{{end}}"
+         {{if .IsDir}}
+         hx-get="/browse?dir={{.Path}}&context={{$.Context}}"
+         hx-target="#file-browser"
+         {{else}}
+         onclick="selectFile('{{.Path}}', '{{$.Context}}')"
+         {{if eq .Ext ".wav"}}draggable="true" ondragstart="event.dataTransfer.setData('text/wav-path', '{{.Path}}')"{{end}}
+         {{end}}>
+        <span class="entry-icon"{{if .Color}} style="color: {{.Color}}"{{end}}>
+            {{if and .IsDir .IsProject}}{{template "icon-folder-project" .}}
+            {{else if .IsDir}}{{template "icon-folder" .}}
+            {{else if eq .Ext ".pgm"}}{{template "icon-pgm" .}}
+            {{else if eq .Ext ".wav"}}{{template "icon-wav" .}}
+            {{else if eq .Ext ".seq"}}{{template "icon-seq" .}}
+            {{else if eq .Ext ".sng"}}{{template "icon-sng" .}}
+            {{else if eq .Ext ".mid"}}{{template "icon-mid" .}}
+            {{else if eq .Ext ".txt"}}{{template "icon-txt" .}}
+            {{else}}{{template "icon-file" .}}{{end}}
+        </span>
+        <span class="entry-name">{{.Name}}</span>
+        {{if and (eq .Ext ".pgm") (gt .MissingSamples 0)}}<span class="badge badge-warn">{{.MissingSamples}} missing</span>{{end}}
+        {{if .WavInfo}}<span class="badge badge-info">{{.WavInfo}}</span>{{end}}
+    </div>
+    {{end}}
+</div>
+{{if eq .Context "export-dir"}}
+<div class="browser-actions">
+    <button class="btn-primary" onclick="selectDir('{{.CurrentDir}}', '{{.Context}}')">Select This Directory</button>
+</div>
+{{end}}
+<div class="browser-mkdir">
+    <button class="btn-sm" onclick="openMkdirModal('{{.RelDir}}', '{{.Context}}', '#file-browser')">New Folder</button>
+</div>
+{{end}}

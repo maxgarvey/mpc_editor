@@ -1,0 +1,9 @@
+{{define "detail_seq.html"}}
+<div class="detail-seq">
+    <div id="sequence-grid">
+        {{template "sequence_grid.html" .}}
+    </div>
+
+    {{if .FileID}}{{template "tags_section.html" .}}{{end}}
+</div>
+{{end}}

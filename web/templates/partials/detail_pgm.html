@@ -1,0 +1,38 @@
+{{define "detail_pgm.html"}}
+<div class="detail-pgm" data-file-path="{{.Session.FilePath}}">
+    <div class="edit-toolbar">
+        <span class="toolbar-label">Edit:</span>
+        <button hx-post="/edit/remove-all-samples" hx-confirm="Remove all samples from all pads?" hx-target="#detail-tab-content" hx-swap="innerHTML" class="btn-sm">Remove All Samples</button>
+        {{if not .Session.Program.IsJJOS}}<button hx-post="/edit/chromatic-layout" hx-target="#detail-tab-content" hx-swap="innerHTML" class="btn-sm">Chromatic Layout</button>{{end}}
+        <button hx-post="/edit/copy-settings-to-all" hx-confirm="Copy selected pad's settings to all pads?" hx-target="#detail-tab-content" hx-swap="innerHTML" class="btn-sm">Copy Settings to All</button>
+        <button hx-post="/program/sample-report" hx-target="#report-status" hx-swap="innerHTML" hx-indicator="#report-spinner" class="btn-sm">Sample Report</button>
+        <span id="report-spinner" class="htmx-indicator nav-spinner"></span>
+        <span id="report-status" class="toolbar-status"></span>
+    </div>
+
+    <div class="editor-layout">
+        <section class="pad-section">
+            <div class="bank-tabs">
+                {{range .Banks}}
+                <button class="bank-tab {{if eq . $.Bank}}active{{end}}"
+                        hx-get="/partials/pad-grid?bank={{.}}"
+                        hx-target="#pad-grid"
+                        hx-indicator="#pad-section-loading">
+                    Bank {{padBankLabel .}}
+                </button>
+                {{end}}
+                <span id="pad-section-loading" class="htmx-indicator pad-section-spinner"></span>
+            </div>
+            <div id="pad-grid">
+                {{template "pad_grid.html" .PadGrid}}
+            </div>
+        </section>
+
+        <section class="params-section" id="pad-params">
+            {{template "pad_params.html" .PadParams}}
+        </section>
+    </div>
+
+    {{if .FileID}}{{template "tags_section.html" .}}{{end}}
+</div>
+{{end}}
